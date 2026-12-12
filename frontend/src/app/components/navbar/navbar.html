@@ -1,0 +1,79 @@
+@if (currentUser(); as user) {
+    <nav class="navbar">
+
+        <div class="brand">EventHub</div>
+
+        <div class="nav-links">
+
+            @switch (user.role) {
+
+                @case ('visitor') {
+                    <a routerLink="/visitor/events"
+                       routerLinkActive="active">
+                        Events
+                    </a>
+
+                    <a routerLink="/visitor/reservations"
+                       routerLinkActive="active">
+                        My reservations
+                    </a>
+                }
+
+                @case ('organizer') {
+                    <a routerLink="/organizer/events"
+                       routerLinkActive="active"
+                       [routerLinkActiveOptions]="{exact: true}">
+                        My events
+                    </a>
+
+                    <a routerLink="/organizer/events/add"
+                       routerLinkActive="active">
+                        Add event
+                    </a>
+
+                    <a routerLink="/organizer/reservations"
+                       routerLinkActive="active">
+                        Reservations
+                    </a>
+                }
+
+                @case ('admin') {
+                    <a routerLink="/admin/dashboard"
+                       routerLinkActive="active">
+                        Dashboard
+                    </a>
+
+                    <a routerLink="/admin/users"
+                       routerLinkActive="active">
+                        Users
+                    </a>
+
+                    <a routerLink="/admin/events"
+                       routerLinkActive="active">
+                        Events
+                    </a>
+                }
+            }
+
+        </div>
+
+        <div class="user-section">
+
+            <div class="user-info">
+                <span class="username">
+                    {{ user.firstname }} {{ user.lastname }}
+                </span>
+
+                <span class="role">
+                    {{ user.role }}
+                </span>
+            </div>
+
+            <button (click)="logout()">
+                Logout
+            </button>
+
+        </div>
+
+    </nav>
+}

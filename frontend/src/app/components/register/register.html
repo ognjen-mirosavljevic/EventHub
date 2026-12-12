@@ -1,0 +1,90 @@
+<div class="register-page">
+
+    <div class="brand">EventHub</div>
+
+    <div class="register-card">
+
+        <h1>Create an account</h1>
+        <p class="subtitle">
+            Discover events and book your next experience
+        </p>
+
+        <form [formGroup]="registerForm" (ngSubmit)="register()">
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="firstname">First name</label>
+                    <input
+                        id="firstname"
+                        type="text"
+                        formControlName="firstname"
+                        placeholder="First name"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="lastname">Last name</label>
+                    <input
+                        id="lastname"
+                        type="text"
+                        formControlName="lastname"
+                        placeholder="Last name"
+                    >
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                    id="username"
+                    type="text"
+                    formControlName="username"
+                    placeholder="Choose a username"
+                    autocomplete="username"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    id="password"
+                    type="password"
+                    formControlName="password"
+                    placeholder="Enter your password"
+                    autocomplete="new-password"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm password</label>
+                <input
+                    id="confirmPassword"
+                    type="password"
+                    formControlName="confirmPassword"
+                    placeholder="Repeat your password"
+                    autocomplete="new-password"
+                >
+            </div>
+
+            @if (errorMessage()) {
+                <div class="error-message">
+                    {{ errorMessage() }}
+                </div>
+            }
+
+            <button type="submit">
+                Create account
+            </button>
+
+        </form>
+
+        <p class="login-link">
+            Already have an account?
+            <a routerLink="/login">Sign in</a>
+        </p>
+
+    </div>
+
+</div>

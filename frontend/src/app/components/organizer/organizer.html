@@ -1,0 +1,174 @@
+<main class="organizer-page">
+
+    <header class="page-header">
+
+        <div>
+            <h1>My events</h1>
+            <p>Create and manage your events.</p>
+        </div>
+
+        <button class="add-button" (click)="addEvent()">
+            + Add event
+        </button>
+
+    </header>
+
+    @if (errorMessage()) {
+        <div class="error-message">
+            {{ errorMessage() }}
+        </div>
+    }
+
+    @if (successMessage()) {
+        <div class="success-message">
+            {{ successMessage() }}
+        </div>
+    }
+
+    <section class="statistics">
+
+        <div class="stat-card">
+            <span>Total events</span>
+            <strong>{{ totalEvents() }}</strong>
+        </div>
+
+        <div class="stat-card approved-stat">
+            <span>Approved</span>
+            <strong>{{ approvedEvents() }}</strong>
+        </div>
+
+        <div class="stat-card pending-stat">
+            <span>Pending</span>
+            <strong>{{ pendingEvents() }}</strong>
+        </div>
+
+        <div class="stat-card rejected-stat">
+            <span>Rejected</span>
+            <strong>{{ rejectedEvents() }}</strong>
+        </div>
+
+    </section>
+
+    <div class="results-header">
+        <h2>Your events</h2>
+        <span>{{ events().length }} events found</span>
+    </div>
+
+    <section class="events-grid">
+
+        @for (event of events(); track event._id) {
+
+            <article class="event-card">
+
+                <div class="card-banner" [class]="event.category">
+
+                    <span class="category">
+                        {{ event.category }}
+                    </span>
+
+                    <span
+                        class="status"
+                        [class.approved]="event.status === 'approved'"
+                        [class.pending]="event.status === 'pending'"
+                        [class.rejected]="event.status === 'rejected'">
+
+                        {{ event.status }}
+
+                    </span>
+
+                </div>
+
+                <div class="card-content">
+
+                    <h2>{{ event.title }}</h2>
+
+                    <p class="description">
+                        {{ event.description }}
+                    </p>
+
+                    <div class="event-info">
+
+                        <div class="info-item">
+                            <span>Location</span>
+                            <strong>{{ event.location }}</strong>
+                        </div>
+
+                        <div class="info-item">
+                            <span>Event date</span>
+                            <strong>
+                                {{ event.date | date:'dd.MM.yyyy. HH:mm' }}
+                            </strong>
+                        </div>
+
+                        <div class="info-item">
+                            <span>Capacity</span>
+                            <strong>{{ event.capacity }}</strong>
+                        </div>
+
+                        <div class="info-item">
+                            <span>Ticket price</span>
+
+                            <strong class="price">
+                                @if (event.price === 0) {
+                                    Free
+                                } @else {
+                                    {{ event.price }} RSD
+                                }
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    @if (event.status === 'pending') {
+                        <div class="status-message pending-message">
+                            Waiting for administrator approval.
+                        </div>
+                    }
+
+                    @if (event.status === 'rejected') {
+                        <div class="status-message rejected-message">
+                            This event has been rejected.
+                            You can edit and resubmit it.
+                        </div>
+                    }
+
+                    <div class="card-footer">
+
+                        <button
+                            class="edit-button"
+                            (click)="editEvent(event)">
+                            Edit event
+                        </button>
+
+                        <button
+                            class="delete-button"
+                            (click)="deleteEvent(event)">
+                            Delete
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        } @empty {
+
+            <div class="empty-state">
+
+                <h2>No events yet</h2>
+
+                <p>Create your first event to get started.</p>
+
+                <button class="add-button" (click)="addEvent()">
+                    + Create event
+                </button>
+
+            </div>
+
+        }
+
+    </section>
+
+</main>

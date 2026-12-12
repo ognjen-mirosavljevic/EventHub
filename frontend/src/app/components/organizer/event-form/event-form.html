@@ -1,0 +1,332 @@
+<main class="event-form-page">
+
+    <button
+        class="back-button"
+        type="button"
+        (click)="goBack()">
+
+        ← Back to my events
+
+    </button>
+
+    <header class="page-header">
+
+        <h1>
+            {{ isEditMode() ? 'Edit event' : 'Create event' }}
+        </h1>
+
+        <p>
+            @if (isEditMode()) {
+                Update the information about your event.
+            } @else {
+                Fill in the information to create a new event.
+            }
+        </p>
+
+    </header>
+
+    @if (errorMessage()) {
+
+        <div class="error-message">
+            {{ errorMessage() }}
+        </div>
+
+    }
+
+    @if (loading()) {
+
+        <div class="form-panel loading-state">
+            Loading event...
+        </div>
+
+    } @else if (!loadFailed()) {
+
+        <section class="form-panel">
+
+            <form
+                [formGroup]="eventForm"
+                (ngSubmit)="saveEvent()">
+
+                <fieldset [disabled]="saving()">
+
+                    <h2 class="section-title">
+                        General information
+                    </h2>
+
+                    <!-- Title -->
+
+                    <div class="form-group">
+
+                        <label for="title">
+                            Event title
+                        </label>
+
+                        <input
+                            id="title"
+                            type="text"
+                            formControlName="title"
+                            placeholder="Enter event title">
+
+                        @if (
+                            eventForm.controls.title.invalid &&
+                            eventForm.controls.title.touched
+                        ) {
+                            <span class="field-error">
+                                Event title is required.
+                            </span>
+                        }
+
+                    </div>
+
+                    <!-- Description -->
+
+                    <div class="form-group">
+
+                        <label for="description">
+                            Description
+                        </label>
+
+                        <textarea
+                            id="description"
+                            formControlName="description"
+                            rows="5"
+                            placeholder="Describe your event...">
+                        </textarea>
+
+                        @if (
+                            eventForm.controls.description.invalid &&
+                            eventForm.controls.description.touched
+                        ) {
+                            <span class="field-error">
+                                Description is required.
+                            </span>
+                        }
+
+                    </div>
+
+                    <div class="form-row">
+
+                        <!-- Category -->
+
+                        <div class="form-group">
+
+                            <label for="category">
+                                Category
+                            </label>
+
+                            <select
+                                id="category"
+                                formControlName="category">
+
+                                <option value="music">Music</option>
+                                <option value="sport">Sport</option>
+                                <option value="education">Education</option>
+                                <option value="culture">Culture</option>
+                                <option value="other">Other</option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- Location -->
+
+                        <div class="form-group">
+
+                            <label for="location">
+                                Location
+                            </label>
+
+                            <input
+                                id="location"
+                                type="text"
+                                formControlName="location"
+                                placeholder="e.g. Belgrade">
+
+                            @if (
+                                eventForm.controls.location.invalid &&
+                                eventForm.controls.location.touched
+                            ) {
+                                <span class="field-error">
+                                    Location is required.
+                                </span>
+                            }
+
+                        </div>
+
+                    </div>
+
+                    <!-- Date -->
+
+                    <div class="form-group">
+
+                        <label for="date">
+                            Event date and time
+                        </label>
+
+                        <input
+                            id="date"
+                            type="datetime-local"
+                            formControlName="date">
+
+                        @if (
+                            eventForm.controls.date.invalid &&
+                            eventForm.controls.date.touched
+                        ) {
+                            <span class="field-error">
+                                Event date is required.
+                            </span>
+                        }
+
+                    </div>
+
+                    <div class="section-divider"></div>
+
+                    <h2 class="section-title">
+                        Tickets and capacity
+                    </h2>
+
+                    <div class="form-row">
+
+                        <!-- Price -->
+
+                        <div class="form-group">
+
+                            <label for="price">
+                                Ticket price (RSD)
+                            </label>
+
+                            <input
+                                id="price"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                formControlName="price">
+
+                            <span class="field-hint">
+                                Enter 0 for a free event.
+                            </span>
+
+                            @if (
+                                eventForm.controls.price.invalid &&
+                                eventForm.controls.price.touched
+                            ) {
+                                <span class="field-error">
+                                    Price must be 0 or greater.
+                                </span>
+                            }
+
+                        </div>
+
+                        <!-- Capacity -->
+
+                        <div class="form-group">
+
+                            <label for="capacity">
+                                Capacity
+                            </label>
+
+                            <input
+                                id="capacity"
+                                type="number"
+                                min="1"
+                                step="1"
+                                formControlName="capacity">
+
+                            <span class="field-hint">
+                                Maximum number of available tickets.
+                            </span>
+
+                            @if (
+                                eventForm.controls.capacity.invalid &&
+                                eventForm.controls.capacity.touched
+                            ) {
+                                <span class="field-error">
+                                    Capacity must be at least 1.
+                                </span>
+                            }
+
+                        </div>
+
+                    </div>
+
+                    <!-- Approval information -->
+
+                    <div class="approval-notice">
+
+                        <span class="notice-icon">ⓘ</span>
+
+                        <div>
+
+                            <strong>Administrator approval</strong>
+
+                            <p>
+                                @if (isEditMode()) {
+                                    Saving changes will return your event
+                                    to pending status. An administrator
+                                    must approve it again.
+                                } @else {
+                                    Your event will require administrator
+                                    approval before becoming publicly visible.
+                                }
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Actions -->
+
+                    <div class="form-actions">
+
+                        <button
+                            class="cancel-button"
+                            type="button"
+                            (click)="goBack()">
+
+                            Cancel
+
+                        </button>
+
+                        <button
+                            class="save-button"
+                            type="submit"
+                            [disabled]="eventForm.invalid || saving()">
+
+                            @if (saving()) {
+                                Saving...
+                            } @else {
+                                {{ isEditMode() ? 'Save changes' : 'Create event' }}
+                            }
+
+                        </button>
+
+                    </div>
+
+                </fieldset>
+
+            </form>
+
+        </section>
+
+    } @else {
+
+        <div class="form-panel loading-state">
+
+            <h2>Unable to load event</h2>
+
+            <p>The requested event could not be loaded.</p>
+
+            <button
+                class="cancel-button"
+                type="button"
+                (click)="goBack()">
+
+                Return to my events
+
+            </button>
+
+        </div>
+
+    }
+
+</main>

@@ -1,0 +1,153 @@
+<main class="events-page">
+
+    <header class="page-header">
+        <h1>Discover events</h1>
+        <p>Find and book your next experience.</p>
+    </header>
+
+    <form class="filters"
+          [formGroup]="filterForm"
+          (ngSubmit)="applyFilters()">
+
+        <div class="form-group search">
+            <label>Search</label>
+            <input
+                type="text"
+                formControlName="search"
+                placeholder="Search events by title..."
+            >
+        </div>
+
+        <div class="filter-grid">
+
+            <div class="form-group">
+                <label>Category</label>
+                <select formControlName="category">
+                    <option value="">All categories</option>
+                    <option value="music">Music</option>
+                    <option value="sport">Sport</option>
+                    <option value="education">Education</option>
+                    <option value="culture">Culture</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Sort by</label>
+                <select formControlName="sortBy">
+                    <option value="dateAsc">Date ascending</option>
+                    <option value="dateDesc">Date descending</option>
+                    <option value="priceAsc">Lowest price</option>
+                    <option value="priceDesc">Highest price</option>
+                    <option value="title">Title A-Z</option>
+                    <option value="capacity">Capacity</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Minimum price</label>
+                <input type="number"
+                       formControlName="minPrice"
+                       min="0"
+                       placeholder="No minimum">
+            </div>
+
+            <div class="form-group">
+                <label>Maximum price</label>
+                <input type="number"
+                       formControlName="maxPrice"
+                       min="0"
+                       placeholder="No maximum">
+            </div>
+
+            <div class="form-group">
+                <label>Date from</label>
+                <input type="date" formControlName="dateFrom">
+            </div>
+
+            <div class="form-group">
+                <label>Date to</label>
+                <input type="date" formControlName="dateTo">
+            </div>
+
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="primary-button">
+                Apply filters
+            </button>
+
+            <button type="button"
+                    class="secondary-button"
+                    (click)="resetFilters()">
+                Reset filters
+            </button>
+        </div>
+
+    </form>
+
+    <div class="results-header">
+        <h2>Available events</h2>
+        <span>{{ events().length }} events found</span>
+    </div>
+
+    <div class="events-grid">
+
+        @for (event of events(); track event._id) {
+
+            <article class="event-card">
+
+                <div class="card-banner" [class]="event.category">
+                    <span>{{ event.category }}</span>
+                </div>
+
+                <div class="card-content">
+
+                    <h2>{{ event.title }}</h2>
+
+                    <p class="description">
+                        {{ event.description }}
+                    </p>
+
+                    <div class="event-info">
+                        <p>Location: {{ event.location }}</p>
+                        <p>
+                            Date:
+                            {{ event.date | date:'dd.MM.yyyy. HH:mm' }}
+                        </p>
+                        <p>Capacity: {{ event.capacity }}</p>
+                    </div>
+
+                    <div class="card-footer">
+
+                        <span class="price">
+                            @if (event.price === 0) {
+                                Free
+                            } @else {
+                                {{ event.price }} RSD
+                            }
+                        </span>
+
+                        <a class="details-button"
+                           [routerLink]="['/visitor/events', event._id]">
+                            View details
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        } @empty {
+
+            <div class="empty-state">
+                <h3>No events found</h3>
+                <p>Try changing or resetting your filters.</p>
+            </div>
+
+        }
+
+    </div>
+
+</main>

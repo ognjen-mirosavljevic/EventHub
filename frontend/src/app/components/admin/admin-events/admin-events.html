@@ -1,0 +1,289 @@
+<main class="admin-events-page">
+
+    <header class="page-header">
+        <h1>Event management</h1>
+        <p>Review, approve and manage events across the platform.</p>
+    </header>
+
+    @if (errorMessage()) {
+        <div class="error-message">
+            {{ errorMessage() }}
+        </div>
+    }
+
+    @if (successMessage()) {
+        <div class="success-message">
+            {{ successMessage() }}
+        </div>
+    }
+
+    <!-- Statistics -->
+
+    <section class="statistics">
+
+        <div class="stat-card">
+            <span>Total events</span>
+            <strong>{{ totalEvents() }}</strong>
+        </div>
+
+        <div class="stat-card approved-stat">
+            <span>Approved events</span>
+            <strong>{{ approvedEvents() }}</strong>
+        </div>
+
+        <div class="stat-card pending-stat">
+            <span>Pending approval</span>
+            <strong>{{ pendingEvents() }}</strong>
+        </div>
+
+        <div class="stat-card rejected-stat">
+            <span>Rejected events</span>
+            <strong>{{ rejectedEvents() }}</strong>
+        </div>
+
+    </section>
+
+    <!-- Filters -->
+
+    <section class="filter-panel">
+
+        <div class="filter-group search-group">
+
+            <label for="search">Search events</label>
+
+            <input
+                id="search"
+                type="text"
+                placeholder="Title, location or organizer..."
+                [value]="search()"
+                (input)="search.set($any($event.target).value)">
+
+        </div>
+
+        <div class="filter-group">
+
+            <label for="category">Category</label>
+
+            <select
+                id="category"
+                [value]="selectedCategory()"
+                (change)="selectedCategory.set($any($event.target).value)">
+
+                <option value="">All categories</option>
+                <option value="music">Music</option>
+                <option value="sport">Sport</option>
+                <option value="education">Education</option>
+                <option value="culture">Culture</option>
+                <option value="other">Other</option>
+
+            </select>
+
+        </div>
+
+        <div class="filter-group">
+
+            <label for="status">Status</label>
+
+            <select
+                id="status"
+                [value]="selectedStatus()"
+                (change)="selectedStatus.set($any($event.target).value)">
+
+                <option value="">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+
+            </select>
+
+        </div>
+
+        <button
+            class="reset-button"
+            (click)="resetFilters()">
+
+            Reset filters
+
+        </button>
+
+    </section>
+
+    <div class="results-header">
+        <h2>All events</h2>
+        <span>{{ filteredEvents().length }} events found</span>
+    </div>
+
+    <!-- Events -->
+
+    <section class="events-list">
+
+        @for (event of filteredEvents(); track event._id) {
+
+            <article class="event-card">
+
+                <div class="card-header">
+
+                    <div class="event-heading">
+
+                        <span
+                            class="category"
+                            [class]="event.category">
+
+                            {{ event.category }}
+
+                        </span>
+
+                        <h2>{{ event.title }}</h2>
+
+                    </div>
+
+                    <span
+                        class="status"
+                        [class.approved]="event.status === 'approved'"
+                        [class.pending]="event.status === 'pending'"
+                        [class.rejected]="event.status === 'rejected'">
+
+                        {{ event.status }}
+
+                    </span>
+
+                </div>
+
+                <p class="description">
+                    {{ event.description }}
+                </p>
+
+                <div class="event-info">
+
+                    <div class="info-item">
+                        <span>Organizer</span>
+                        <strong>{{ getOrganizerName(event) }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Location</span>
+                        <strong>{{ event.location }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Event date</span>
+                        <strong>
+                            {{ event.date | date:'dd.MM.yyyy. HH:mm' }}
+                        </strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Capacity</span>
+                        <strong>{{ event.capacity }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Ticket price</span>
+
+                        <strong class="price">
+                            @if (event.price === 0) {
+                                Free
+                            } @else {
+                                {{ event.price }} RSD
+                            }
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="card-footer">
+
+                    <div class="status-description">
+
+                        @switch (event.status) {
+
+                            @case ('pending') {
+                                <span class="pending-text">
+                                    Awaiting administrator review
+                                </span>
+                            }
+
+                            @case ('approved') {
+                                <span class="approved-text">
+                                    Visible to visitors
+                                </span>
+                            }
+
+                            @case ('rejected') {
+                                <span class="rejected-text">
+                                    Not visible to visitors
+                                </span>
+                            }
+
+                        }
+
+                    </div>
+
+                    <div class="actions">
+
+                        @if (processingId() === event._id) {
+
+                            <span class="processing-text">
+                                Updating event...
+                            </span>
+
+                        } @else {
+
+                            @if (event.status !== 'approved') {
+
+                                <button
+                                    class="approve-button"
+                                    [disabled]="processingId() !== null"
+                                    (click)="changeStatus(event, 'approved')">
+
+                                    Approve
+
+                                </button>
+
+                            }
+
+                            @if (event.status !== 'rejected') {
+
+                                <button
+                                    class="reject-button"
+                                    [disabled]="processingId() !== null"
+                                    (click)="changeStatus(event, 'rejected')">
+
+                                    Reject
+
+                                </button>
+
+                            }
+
+                        }
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        } @empty {
+
+            <div class="empty-state">
+
+                <h2>No events found</h2>
+
+                <p>No events match your selected filters.</p>
+
+                <button
+                    class="reset-button"
+                    (click)="resetFilters()">
+
+                    Reset filters
+
+                </button>
+
+            </div>
+
+        }
+
+    </section>
+
+</main>

@@ -1,0 +1,390 @@
+<main class="dashboard">
+
+    <!-- Header -->
+
+    <header class="dashboard-header">
+
+        <div>
+            <span class="eyebrow">ADMINISTRATION</span>
+
+            <h1>Dashboard</h1>
+
+            <p>
+                Welcome back, {{ currentUser()?.firstname }}.
+                Here is an overview of EventHub.
+            </p>
+        </div>
+
+        <button
+            class="refresh-button"
+            [disabled]="loading()"
+            (click)="loadStatistics()">
+
+            {{ loading() ? 'Refreshing...' : '↻ Refresh data' }}
+
+        </button>
+
+    </header>
+
+    @if (errorMessage()) {
+
+        <div class="error-message">
+            {{ errorMessage() }}
+        </div>
+
+    }
+
+    @if (loading() && !statistics()) {
+
+        <div class="loading-state">
+            Loading dashboard statistics...
+        </div>
+
+    }
+
+    @if (statistics(); as stats) {
+
+        <!-- Main statistics -->
+
+        <section class="overview-grid">
+
+            <div class="overview-card">
+                <span class="card-icon users-icon">♟</span>
+                <span class="card-label">Total users</span>
+                <strong>{{ stats.totalUsers }}</strong>
+                <span class="card-description">
+                    Registered accounts
+                </span>
+            </div>
+
+            <div class="overview-card">
+                <span class="card-icon events-icon">▦</span>
+                <span class="card-label">Total events</span>
+                <strong>{{ stats.totalEvents }}</strong>
+                <span class="card-description">
+                    Events across the platform
+                </span>
+            </div>
+
+            <div class="overview-card">
+                <span class="card-icon reservations-icon">▤</span>
+                <span class="card-label">Reservations</span>
+                <strong>{{ stats.totalReservations }}</strong>
+                <span class="card-description">
+                    {{ stats.activeReservations }} currently active
+                </span>
+            </div>
+
+            <div class="overview-card">
+                <span class="card-icon revenue-icon">₿</span>
+                <span class="card-label">Reservation revenue</span>
+                <strong class="revenue-value">
+                    {{ stats.totalRevenue }} RSD
+                </strong>
+                <span class="card-description">
+                    Value of active reservations
+                </span>
+            </div>
+
+        </section>
+
+        <!-- Pending events -->
+
+        @if (stats.pendingEvents > 0) {
+
+            <section class="pending-notice">
+
+                <div>
+                    <h3>Events awaiting approval</h3>
+
+                    <p>
+                        There are {{ stats.pendingEvents }} events
+                        waiting for administrator review.
+                    </p>
+                </div>
+
+                <a routerLink="/admin/events">
+                    Review events →
+                </a>
+
+            </section>
+
+        }
+
+        <!-- Detailed statistics -->
+
+        <section class="details-grid">
+
+            <!-- Users -->
+
+            <article class="detail-panel">
+
+                <div class="panel-header">
+                    <h2>User distribution</h2>
+                    <a routerLink="/admin/users">Manage users →</a>
+                </div>
+
+                <div class="metric">
+
+                    <div class="metric-header">
+                        <span>Visitors</span>
+                        <strong>{{ stats.totalVisitors }}</strong>
+                    </div>
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-fill blue"
+                            [style.width.%]="getPercentage(
+                                stats.totalVisitors,
+                                stats.totalUsers
+                            )">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="metric">
+
+                    <div class="metric-header">
+                        <span>Organizers</span>
+                        <strong>{{ stats.totalOrganizers }}</strong>
+                    </div>
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-fill purple"
+                            [style.width.%]="getPercentage(
+                                stats.totalOrganizers,
+                                stats.totalUsers
+                            )">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="metric">
+
+                    <div class="metric-header">
+                        <span>Administrators</span>
+                        <strong>{{ stats.totalAdmins }}</strong>
+                    </div>
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-fill yellow"
+                            [style.width.%]="getPercentage(
+                                stats.totalAdmins,
+                                stats.totalUsers
+                            )">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="panel-footer">
+                    <span>Blocked accounts</span>
+                    <strong class="red-text">
+                        {{ stats.blockedUsers }}
+                    </strong>
+                </div>
+
+            </article>
+
+            <!-- Events -->
+
+            <article class="detail-panel">
+
+                <div class="panel-header">
+                    <h2>Event distribution</h2>
+                    <a routerLink="/admin/events">Manage events →</a>
+                </div>
+
+                <div class="metric">
+
+                    <div class="metric-header">
+                        <span>Approved</span>
+                        <strong>{{ stats.approvedEvents }}</strong>
+                    </div>
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-fill green"
+                            [style.width.%]="getPercentage(
+                                stats.approvedEvents,
+                                stats.totalEvents
+                            )">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="metric">
+
+                    <div class="metric-header">
+                        <span>Pending</span>
+                        <strong>{{ stats.pendingEvents }}</strong>
+                    </div>
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-fill yellow"
+                            [style.width.%]="getPercentage(
+                                stats.pendingEvents,
+                                stats.totalEvents
+                            )">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="metric">
+
+                    <div class="metric-header">
+                        <span>Rejected</span>
+                        <strong>{{ stats.rejectedEvents }}</strong>
+                    </div>
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-fill red"
+                            [style.width.%]="getPercentage(
+                                stats.rejectedEvents,
+                                stats.totalEvents
+                            )">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="panel-footer">
+                    <span>Approved event share</span>
+                    <strong class="green-text">
+                        {{ approvalRate() }}%
+                    </strong>
+                </div>
+
+            </article>
+
+            <!-- Reservations -->
+
+            <article class="detail-panel">
+
+                <div class="panel-header">
+                    <h2>Reservation overview</h2>
+                </div>
+
+                <div class="metric">
+
+                    <div class="metric-header">
+                        <span>Active reservations</span>
+                        <strong>{{ stats.activeReservations }}</strong>
+                    </div>
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-fill green"
+                            [style.width.%]="getPercentage(
+                                stats.activeReservations,
+                                stats.totalReservations
+                            )">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="metric">
+
+                    <div class="metric-header">
+                        <span>Cancelled reservations</span>
+                        <strong>{{ stats.cancelledReservations }}</strong>
+                    </div>
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-fill red"
+                            [style.width.%]="getPercentage(
+                                stats.cancelledReservations,
+                                stats.totalReservations
+                            )">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="panel-footer">
+                    <span>Active reservation rate</span>
+                    <strong class="green-text">
+                        {{ activeReservationRate() }}%
+                    </strong>
+                </div>
+
+            </article>
+
+            <!-- Revenue -->
+
+            <article class="detail-panel">
+
+                <div class="panel-header">
+                    <h2>Revenue and tickets</h2>
+                </div>
+
+                <div class="financial-row">
+                    <span>Total reservation value</span>
+                    <strong class="purple-text">
+                        {{ stats.totalRevenue }} RSD
+                    </strong>
+                </div>
+
+                <div class="financial-row">
+                    <span>Reserved seats</span>
+                    <strong>{{ stats.totalReservedSeats }}</strong>
+                </div>
+
+                <div class="financial-row">
+                    <span>Average active reservation</span>
+                    <strong>
+                        {{ averageReservationValue() }} RSD
+                    </strong>
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- Quick actions -->
+
+        <section class="quick-actions">
+
+            <h2>Quick actions</h2>
+
+            <div class="actions-grid">
+
+                <a class="action-card" routerLink="/admin/users">
+
+                    <div>
+                        <h3>Manage users</h3>
+                        <p>Change roles and manage account access.</p>
+                    </div>
+
+                    <span>→</span>
+
+                </a>
+
+                <a class="action-card" routerLink="/admin/events">
+
+                    <div>
+                        <h3>Manage events</h3>
+                        <p>Review, approve and reject events.</p>
+                    </div>
+
+                    <span>→</span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+    }
+
+</main>

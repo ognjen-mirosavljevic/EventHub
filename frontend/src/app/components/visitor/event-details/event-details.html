@@ -1,0 +1,187 @@
+<main class="details-page">
+
+    <button class="back-button" (click)="goBack()">
+        ← Back to events
+    </button>
+
+    @if (errorMessage()) {
+        <div class="error-message">
+            {{ errorMessage() }}
+        </div>
+    }
+
+    @if (successMessage()) {
+        <div class="success-message">
+            {{ successMessage() }}
+        </div>
+    }
+
+    @if (event(); as selectedEvent) {
+
+        <header class="event-banner" [class]="selectedEvent.category">
+
+            <span class="category">
+                {{ selectedEvent.category }}
+            </span>
+
+            <h1>{{ selectedEvent.title }}</h1>
+
+            <div class="banner-info">
+                <span>{{ selectedEvent.location }}</span>
+
+                <span>
+                    {{ selectedEvent.date | date:'dd.MM.yyyy. HH:mm' }}
+                </span>
+            </div>
+
+        </header>
+
+        <section class="panel">
+
+            <h2>About this event</h2>
+
+            <p class="description">
+                {{ selectedEvent.description }}
+            </p>
+
+            <div class="organizer">
+                <span>Organizer</span>
+                <strong>{{ getOrganizerName() }}</strong>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Ticket availability</h2>
+
+            @if (availability(); as seats) {
+
+                <div class="statistics">
+
+                    <div class="stat">
+                        <span>Total capacity</span>
+                        <strong>{{ seats.capacity }}</strong>
+                    </div>
+
+                    <div class="stat">
+                        <span>Reserved seats</span>
+                        <strong>{{ seats.reservedSeats }}</strong>
+                    </div>
+
+                    <div class="stat available">
+                        <span>Available seats</span>
+                        <strong>{{ seats.availableSeats }}</strong>
+                    </div>
+
+                </div>
+
+                <div class="progress-bar">
+                    <div
+                        class="progress-fill"
+                        [style.width.%]="
+                            seats.reservedSeats / seats.capacity * 100
+                        ">
+                    </div>
+                </div>
+
+                @if (seats.availableSeats <= 0) {
+                    <p class="sold-out">Sold out</p>
+                }
+
+            } @else if (!errorMessage()) {
+                <p class="loading-text">
+                    Loading availability...
+                </p>
+            }
+
+            <div class="price-section">
+
+                <span>Price per ticket</span>
+
+                <strong class="price">
+                    @if (selectedEvent.price === 0) {
+                        Free
+                    } @else {
+                        {{ selectedEvent.price }} RSD
+                    }
+                </strong>
+
+            </div>
+
+        </section>
+
+        @if (availability(); as seats) {
+
+            <section class="panel">
+
+                <h2>Book your tickets</h2>
+
+                @if (seats.availableSeats > 0) {
+
+                    <form
+                        class="reservation-form"
+                        [formGroup]="reservationForm"
+                        (ngSubmit)="reserve()">
+
+                        <label for="quantity">
+                            Number of tickets
+                        </label>
+
+                        <input
+                            id="quantity"
+                            type="number"
+                            formControlName="quantity"
+                            min="1"
+                            step="1"
+                            [max]="seats.availableSeats">
+
+                        <p class="availability-hint">
+                            {{ seats.availableSeats }} tickets available
+                        </p>
+
+                        <div class="total-price">
+
+                            <span>Total price</span>
+
+                            <strong>
+                                {{ getTotalPrice() }} RSD
+                            </strong>
+
+                        </div>
+
+                        <button
+                            class="reserve-button"
+                            type="submit"
+                            [disabled]="reservationForm.invalid">
+
+                            Book tickets
+
+                        </button>
+
+                    </form>
+
+                } @else {
+
+                    <div class="sold-out-message">
+                        <h3>Sold out</h3>
+                        <p>
+                            There are no available tickets for this event.
+                        </p>
+                    </div>
+
+                }
+
+            </section>
+
+        }
+
+    } @else if (!errorMessage()) {
+
+        <div class="panel loading-text">
+            Loading event...
+        </div>
+
+    }
+
+</main>

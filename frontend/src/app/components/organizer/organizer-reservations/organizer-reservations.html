@@ -1,0 +1,232 @@
+<main class="reservations-page">
+
+    <header class="page-header">
+        <h1>Event reservations</h1>
+        <p>View and track reservations for your events.</p>
+    </header>
+
+    <!-- Statistics -->
+
+    <section class="statistics">
+
+        <div class="stat-card">
+            <span>Total reservations</span>
+            <strong>{{ totalReservations() }}</strong>
+        </div>
+
+        <div class="stat-card active-stat">
+            <span>Active reservations</span>
+            <strong>{{ activeReservations() }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Reserved seats</span>
+            <strong>{{ totalReservedSeats() }}</strong>
+        </div>
+
+        <div class="stat-card revenue-stat">
+            <span>Reservation revenue</span>
+            <strong>{{ totalRevenue() }} RSD</strong>
+        </div>
+
+    </section>
+
+    <!-- Filters -->
+
+    <section class="filter-panel">
+
+        <div class="filter-group">
+
+            <label for="event-filter">Event</label>
+
+            <select
+                id="event-filter"
+                [value]="selectedEventId()"
+                (change)="changeEventFilter($any($event.target).value)">
+
+                <option value="">All events</option>
+
+                @for (event of events(); track event._id) {
+                    <option [value]="event._id">
+                        {{ event.title }}
+                    </option>
+                }
+
+            </select>
+
+        </div>
+
+        <div class="filter-group">
+
+            <label>Status</label>
+
+            <div class="status-filters">
+
+                <button
+                    [class.selected]="selectedStatus() === ''"
+                    (click)="changeStatusFilter('')">
+                    All
+                </button>
+
+                <button
+                    [class.selected]="selectedStatus() === 'active'"
+                    (click)="changeStatusFilter('active')">
+                    Active
+                </button>
+
+                <button
+                    [class.selected]="selectedStatus() === 'cancelled'"
+                    (click)="changeStatusFilter('cancelled')">
+                    Cancelled
+                </button>
+
+            </div>
+
+        </div>
+
+        <button
+            class="reset-button"
+            (click)="resetFilters()">
+            Reset filters
+        </button>
+
+    </section>
+
+    <!-- Results -->
+
+    <div class="results-header">
+        <h2>Reservations</h2>
+        <span>{{ reservations().length }} reservations found</span>
+    </div>
+
+    <!-- Table -->
+
+    <section class="table-panel">
+
+        @if (reservations().length > 0) {
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Customer</th>
+                            <th>Tickets</th>
+                            <th>Total price</th>
+                            <th>Booked on</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @for (
+                            reservation of reservations();
+                            track reservation._id
+                        ) {
+
+                            <tr>
+
+                                <td>
+
+                                    @if (getEventInfo(reservation); as event) {
+
+                                        <div class="cell-content">
+
+                                            <strong>{{ event.title }}</strong>
+
+                                            <span>
+                                                {{ event.date | date:'dd.MM.yyyy.' }}
+                                            </span>
+
+                                        </div>
+
+                                    } @else {
+                                        Unknown event
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    @if (getUserInfo(reservation); as user) {
+
+                                        <div class="cell-content">
+
+                                            <strong>
+                                                {{ user.firstname }}
+                                                {{ user.lastname }}
+                                            </strong>
+
+                                            <span>
+                                                {{ user.username }}
+                                            </span>
+
+                                        </div>
+
+                                    } @else {
+                                        Unknown customer
+                                    }
+
+                                </td>
+
+                                <td>
+                                    {{ reservation.quantity }}
+                                </td>
+
+                                <td class="price">
+                                    {{ reservation.totalPrice }} RSD
+                                </td>
+
+                                <td>
+                                    {{ reservation.createdAt | date:'dd.MM.yyyy. HH:mm' }}
+                                </td>
+
+                                <td>
+
+                                    <span
+                                        class="status"
+                                        [class.active]="reservation.status === 'active'"
+                                        [class.cancelled]="reservation.status === 'cancelled'">
+
+                                        {{ reservation.status }}
+
+                                    </span>
+
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        } @else {
+
+            <div class="empty-state">
+
+                <h2>No reservations found</h2>
+
+                <p>
+                    There are no reservations matching your selected filters.
+                </p>
+
+                <button
+                    class="reset-button"
+                    (click)="resetFilters()">
+                    Reset filters
+                </button>
+
+            </div>
+
+        }
+
+    </section>
+
+</main>

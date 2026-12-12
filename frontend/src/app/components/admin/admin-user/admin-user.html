@@ -1,0 +1,278 @@
+<main class="admin-users-page">
+
+    <header class="page-header">
+        <h1>User management</h1>
+        <p>Manage user accounts, roles and permissions.</p>
+    </header>
+
+    @if (errorMessage()) {
+        <div class="error-message">
+            {{ errorMessage() }}
+        </div>
+    }
+
+    @if (successMessage()) {
+        <div class="success-message">
+            {{ successMessage() }}
+        </div>
+    }
+
+    <!-- Statistics -->
+
+    <section class="statistics">
+
+        <div class="stat-card">
+            <span>Total users</span>
+            <strong>{{ totalUsers() }}</strong>
+        </div>
+
+        <div class="stat-card visitor-stat">
+            <span>Visitors</span>
+            <strong>{{ totalVisitors() }}</strong>
+        </div>
+
+        <div class="stat-card organizer-stat">
+            <span>Organizers</span>
+            <strong>{{ totalOrganizers() }}</strong>
+        </div>
+
+        <div class="stat-card admin-stat">
+            <span>Administrators</span>
+            <strong>{{ totalAdmins() }}</strong>
+        </div>
+
+        <div class="stat-card blocked-stat">
+            <span>Blocked users</span>
+            <strong>{{ blockedUsers() }}</strong>
+        </div>
+
+    </section>
+
+    <!-- Filters -->
+
+    <section class="filter-panel">
+
+        <div class="filter-group search-group">
+
+            <label for="search">Search users</label>
+
+            <input
+                id="search"
+                type="text"
+                placeholder="Name or username..."
+                [value]="search()"
+                (input)="search.set($any($event.target).value)">
+
+        </div>
+
+        <div class="filter-group">
+
+            <label for="role">Role</label>
+
+            <select
+                id="role"
+                [value]="selectedRole()"
+                (change)="selectedRole.set($any($event.target).value)">
+
+                <option value="">All roles</option>
+                <option value="visitor">Visitor</option>
+                <option value="organizer">Organizer</option>
+                <option value="admin">Administrator</option>
+
+            </select>
+
+        </div>
+
+        <div class="filter-group">
+
+            <label for="status">Account status</label>
+
+            <select
+                id="status"
+                [value]="selectedStatus()"
+                (change)="selectedStatus.set($any($event.target).value)">
+
+                <option value="">All statuses</option>
+                <option value="active">Active</option>
+                <option value="blocked">Blocked</option>
+
+            </select>
+
+        </div>
+
+        <button
+            class="reset-button"
+            (click)="resetFilters()">
+
+            Reset filters
+
+        </button>
+
+    </section>
+
+    <div class="results-header">
+        <h2>Users</h2>
+        <span>{{ filteredUsers().length }} users found</span>
+    </div>
+
+    <!-- Users table -->
+
+    <section class="table-panel">
+
+        @if (filteredUsers().length > 0) {
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Change role</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @for (user of filteredUsers(); track user._id) {
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="user-info">
+
+                                        <div class="avatar">
+                                            {{ user.firstname.charAt(0) }}
+                                            {{ user.lastname.charAt(0) }}
+                                        </div>
+
+                                        <div class="user-name">
+
+                                            <strong>
+                                                {{ user.firstname }}
+                                                {{ user.lastname }}
+                                            </strong>
+
+                                            @if (user._id === currentUser()?._id) {
+                                                <span class="current-user">
+                                                    Your account
+                                                </span>
+                                            }
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td class="username">
+                                    {{ user.username }}
+                                </td>
+
+                                <td>
+
+                                    <span
+                                        class="role-badge"
+                                        [class.visitor]="user.role === 'visitor'"
+                                        [class.organizer]="user.role === 'organizer'"
+                                        [class.admin]="user.role === 'admin'">
+
+                                        {{ user.role }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <span
+                                        class="status-badge"
+                                        [class.active]="!user.blocked"
+                                        [class.blocked]="user.blocked">
+
+                                        {{ user.blocked ? 'Blocked' : 'Active' }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <select
+                                        class="role-select"
+                                        [value]="user.role"
+                                        [disabled]="user._id === currentUser()?._id"
+                                        (change)="changeRole(
+                                            user,
+                                            $any($event.target).value
+                                        )">
+
+                                        <option value="visitor">
+                                            Visitor
+                                        </option>
+
+                                        <option value="organizer">
+                                            Organizer
+                                        </option>
+
+                                        <option value="admin">
+                                            Administrator
+                                        </option>
+
+                                    </select>
+
+                                </td>
+
+                                <td>
+
+                                    <button
+                                        class="action-button"
+                                        [class.block-button]="!user.blocked"
+                                        [class.unblock-button]="user.blocked"
+                                        [disabled]="user._id === currentUser()?._id"
+                                        (click)="toggleBlocked(user)">
+
+                                        {{ user.blocked ? 'Unblock' : 'Block' }}
+
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        } @else {
+
+            <div class="empty-state">
+
+                <h2>No users found</h2>
+
+                <p>No users match your selected filters.</p>
+
+                <button
+                    class="reset-button"
+                    (click)="resetFilters()">
+
+                    Reset filters
+
+                </button>
+
+            </div>
+
+        }
+
+    </section>
+
+</main>

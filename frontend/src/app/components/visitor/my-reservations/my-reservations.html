@@ -1,0 +1,184 @@
+<main class="reservations-page">
+
+    <header class="page-header">
+        <h1>My reservations</h1>
+        <p>Manage your bookings and upcoming events.</p>
+    </header>
+
+    @if (errorMessage()) {
+        <div class="error-message">
+            {{ errorMessage() }}
+        </div>
+    }
+
+    @if (successMessage()) {
+        <div class="success-message">
+            {{ successMessage() }}
+        </div>
+    }
+
+    <section class="statistics">
+
+        <div class="stat-card">
+            <span>Total reservations</span>
+            <strong>{{ totalReservations() }}</strong>
+        </div>
+
+        <div class="stat-card active-stat">
+            <span>Active reservations</span>
+            <strong>{{ activeReservations() }}</strong>
+        </div>
+
+        <div class="stat-card cancelled-stat">
+            <span>Cancelled reservations</span>
+            <strong>{{ cancelledReservations() }}</strong>
+        </div>
+
+    </section>
+
+    <section class="filter-bar">
+
+        <button
+            [class.selected]="selectedStatus() === ''"
+            (click)="changeFilter('')">
+            All reservations
+        </button>
+
+        <button
+            [class.selected]="selectedStatus() === 'active'"
+            (click)="changeFilter('active')">
+            Active
+        </button>
+
+        <button
+            [class.selected]="selectedStatus() === 'cancelled'"
+            (click)="changeFilter('cancelled')">
+            Cancelled
+        </button>
+
+    </section>
+
+    <section class="reservations-list">
+
+        @for (reservation of reservations(); track reservation._id) {
+
+            <article class="reservation-card">
+
+                <div class="card-header">
+
+                    @if (getEventInfo(reservation); as event) {
+
+                        <div class="event-heading">
+
+                            <span class="category">
+                                {{ event.category }}
+                            </span>
+
+                            <h2>{{ event.title }}</h2>
+
+                        </div>
+
+                    } @else {
+
+                        <h2>Unknown event</h2>
+
+                    }
+
+                    <span
+                        class="status"
+                        [class.active]="reservation.status === 'active'"
+                        [class.cancelled]="reservation.status === 'cancelled'">
+
+                        {{ reservation.status }}
+
+                    </span>
+
+                </div>
+
+                @if (getEventInfo(reservation); as event) {
+
+                    <div class="event-info">
+
+                        <div class="info-item">
+                            <span>Location</span>
+                            <strong>{{ event.location }}</strong>
+                        </div>
+
+                        <div class="info-item">
+                            <span>Event date</span>
+                            <strong>
+                                {{ event.date | date:'dd.MM.yyyy. HH:mm' }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                }
+
+                <div class="reservation-info">
+
+                    <div class="info-item">
+                        <span>Number of tickets</span>
+                        <strong>{{ reservation.quantity }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Reservation date</span>
+                        <strong>
+                            {{ reservation.createdAt | date:'dd.MM.yyyy. HH:mm' }}
+                        </strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Total price</span>
+                        <strong class="price">
+                            {{ reservation.totalPrice }} RSD
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="card-footer">
+
+                    @if (canCancel(reservation)) {
+
+                        <button
+                            class="cancel-button"
+                            (click)="cancelReservation(reservation)">
+
+                            Cancel reservation
+
+                        </button>
+
+                    } @else if (reservation.status === 'cancelled') {
+
+                        <span class="footer-message">
+                            This reservation has been cancelled.
+                        </span>
+
+                    } @else {
+
+                        <span class="footer-message">
+                            This reservation cannot be cancelled.
+                        </span>
+
+                    }
+
+                </div>
+
+            </article>
+
+        } @empty {
+
+            <div class="empty-state">
+                <h2>No reservations found</h2>
+                <p>
+                    There are no reservations matching your selected filter.
+                </p>
+            </div>
+
+        }
+
+    </section>
+
+</main>

@@ -1,0 +1,418 @@
+:host {
+    display: block;
+    color: #f8fafc;
+}
+
+.admin-users-page {
+    max-width: 1450px;
+    margin: 0 auto;
+    padding: 40px 24px;
+}
+
+/* Header */
+
+.page-header {
+    margin-bottom: 32px;
+}
+
+.page-header h1 {
+    font-size: 36px;
+    letter-spacing: -1px;
+    margin: 0 0 10px;
+}
+
+.page-header p {
+    color: #94a3b8;
+    margin: 0;
+}
+
+/* Statistics */
+
+.statistics {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+}
+
+.stat-card span {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.stat-card strong {
+    font-size: 34px;
+}
+
+.visitor-stat strong {
+    color: #93c5fd;
+}
+
+.organizer-stat strong {
+    color: #c4b5fd;
+}
+
+.admin-stat strong {
+    color: #fde68a;
+}
+
+.blocked-stat strong {
+    color: #fca5a5;
+}
+
+/* Filters */
+
+.filter-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 20px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 32px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-width: 150px;
+}
+
+.search-group {
+    flex: 2;
+    min-width: 220px;
+}
+
+.filter-group label {
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.filter-group input,
+.filter-group select,
+.role-select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 14px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    color-scheme: dark;
+}
+
+.filter-group input:focus,
+.filter-group select:focus,
+.role-select:focus {
+    border-color: #818cf8;
+}
+
+.filter-group input::placeholder {
+    color: #64748b;
+}
+
+.filter-group select,
+.role-select {
+    cursor: pointer;
+}
+
+.reset-button {
+    padding: 12px 18px;
+    background: transparent;
+    color: #cbd5e1;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.reset-button:hover {
+    background: #334155;
+    color: white;
+}
+
+/* Results */
+
+.results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.results-header h2 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.results-header span {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+/* Table */
+
+.table-panel {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+thead {
+    background: #0f172a;
+}
+
+th {
+    padding: 18px 20px;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+td {
+    padding: 20px;
+    font-size: 14px;
+    border-top: 1px solid #334155;
+    vertical-align: middle;
+}
+
+tbody tr:hover {
+    background: #263449;
+}
+
+/* User information */
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #312e81;
+    color: #c7d2fe;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.user-name {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.user-name strong {
+    font-size: 14px;
+}
+
+.current-user {
+    font-size: 12px;
+    color: #a5b4fc;
+}
+
+.username {
+    color: #94a3b8;
+}
+
+/* Role and status badges */
+
+.role-badge,
+.status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.role-badge.visitor {
+    background: #172554;
+    color: #93c5fd;
+    border: 1px solid #1d4ed8;
+}
+
+.role-badge.organizer {
+    background: #2e1065;
+    color: #c4b5fd;
+    border: 1px solid #6d28d9;
+}
+
+.role-badge.admin {
+    background: #422006;
+    color: #fde68a;
+    border: 1px solid #854d0e;
+}
+
+.status-badge.active {
+    background: #052e16;
+    color: #86efac;
+    border: 1px solid #166534;
+}
+
+.status-badge.blocked {
+    background: #450a0a;
+    color: #fca5a5;
+    border: 1px solid #991b1b;
+}
+
+/* Actions */
+
+.role-select {
+    min-width: 140px;
+    padding: 10px 12px;
+}
+
+.action-button {
+    min-width: 90px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    background: transparent;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.block-button {
+    color: #fca5a5;
+    border: 1px solid #991b1b;
+}
+
+.block-button:hover:not(:disabled) {
+    background: #450a0a;
+}
+
+.unblock-button {
+    color: #86efac;
+    border: 1px solid #166534;
+}
+
+.unblock-button:hover:not(:disabled) {
+    background: #052e16;
+}
+
+.action-button:disabled,
+.role-select:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Messages */
+
+.error-message {
+    padding: 16px;
+    background: #450a0a;
+    color: #fca5a5;
+    border: 1px solid #991b1b;
+    border-radius: 10px;
+    margin-bottom: 24px;
+}
+
+.success-message {
+    padding: 16px;
+    background: #052e16;
+    color: #86efac;
+    border: 1px solid #166534;
+    border-radius: 10px;
+    margin-bottom: 24px;
+}
+
+/* Empty state */
+
+.empty-state {
+    text-align: center;
+    padding: 60px 24px;
+}
+
+.empty-state h2 {
+    margin: 0 0 12px;
+    font-size: 22px;
+}
+
+.empty-state p {
+    color: #94a3b8;
+    margin-bottom: 24px;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+
+    .statistics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+
+    .admin-users-page {
+        padding: 24px 16px;
+    }
+
+    .page-header h1 {
+        font-size: 28px;
+    }
+
+    .statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-card strong {
+        font-size: 28px;
+    }
+
+    .filter-panel {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px;
+    }
+
+    .filter-group {
+        min-width: 0;
+    }
+}
